@@ -1,7 +1,12 @@
-import Foundation
+import CoreGraphics
 
 enum DesktopLayout {
-    // The complete popover content, including the toolbar and divider.
-    static let height: CGFloat = 960
-    static let width: CGFloat = (height * 6 / 13).rounded()
+    static let preferredSize = CGSize(width: 443, height: 960)
+    // Allow room below the menu item for AppKit’s popover arrow and edge insets.
+    private static let popoverClearance: CGFloat = 32
+
+    static func contentSize(visibleFrame: CGRect, anchor: CGRect) -> CGSize {
+        let availableHeight = min(visibleFrame.maxY, anchor.minY) - visibleFrame.minY - popoverClearance
+        return CGSize(width: preferredSize.width, height: min(preferredSize.height, max(1, availableHeight.rounded(.down))))
+    }
 }

@@ -40,6 +40,7 @@ case "$platform" in
     fi
     args+=(
       -destination "$destination"
+      PRODUCT_BUNDLE_IDENTIFIER=me.whydontyoulove.solipsistweets.mac
       ARCHS="${BUILD_ARCHS:-$(uname -m)}"
       ONLY_ACTIVE_ARCH="${ONLY_ACTIVE_ARCH:-YES}"
       CODE_SIGNING_ALLOWED=NO

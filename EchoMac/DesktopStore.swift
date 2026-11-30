@@ -139,14 +139,14 @@ final class DesktopStore: ObservableObject {
 
     func updateSwipe(translation: Double) {
         beginSlide()
-        let progress = CGFloat(translation) / DesktopLayout.width
+        let progress = CGFloat(translation) / DesktopLayout.preferredSize.width
         let minimum: CGFloat = activePageIndex == configuredTabs.count - 1 ? 0 : -1
         let maximum: CGFloat = activePageIndex == 0 ? 0 : 1
         swipeProgress = min(max(progress, minimum), maximum)
     }
 
     func endSwipe(translation: Double, velocity: Double, cancelled: Bool = false) {
-        let progress = CGFloat(translation) / DesktopLayout.width
+        let progress = CGFloat(translation) / DesktopLayout.preferredSize.width
         let direction: AccountSwipeDirection = progress < 0 ? .next : .previous
         let destination = activePageIndex + (direction == .next ? 1 : -1)
         let isFlick = abs(progress) > 0.04 && abs(velocity) > 450 && translation * velocity > 0

@@ -27,9 +27,10 @@ final class DesktopAppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
         NSApp.setActivationPolicy(.accessory)
         installApplicationMenu()
         popover.behavior = .transient
-        popover.contentSize = NSSize(width: DesktopLayout.width, height: DesktopLayout.height)
         popover.delegate = self
-        popover.contentViewController = NSHostingController(rootView: DesktopContentView(store: store))
+        let host = NSHostingController(rootView: DesktopContentView(store: store))
+        host.sizingOptions = []
+        popover.contentViewController = host
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem = item
         guard let image = NSImage(named: "MenuBarBird") else {
@@ -46,6 +47,9 @@ final class DesktopAppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
         item.button?.action = #selector(statusItemClicked(_:))
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         if let button = item.button {
+            if let window = button.containingWindow {
+                NotificationCenter.default.addObserver(self, selector: #selector(resizeVisiblePopover(_:)), name: NSWindow.didChangeScreenNotification, object: window)
+            }
             button.addSubview(StatusItemDropView(button: button) { [weak self] link in
                 guard let self else { return }
                 store.open(link.url, in: link.tab)
@@ -119,11 +123,27 @@ final class DesktopAppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
         statusItem?.button?.setAccessibilityLabel("Echo. \(store.statusDescription)")
     }
 
+    func applicationDidChangeScreenParameters(_ notification: Notification) {
+        resizeVisiblePopover(notification)
+    }
+
+    @objc private func resizeVisiblePopover(_ notification: Notification) {
+        if popover.isShown, let button = statusItem?.button { sizePopover(relativeTo: button) }
+    }
+
+    private func sizePopover(relativeTo button: NSStatusBarButton) {
+        guard let window = button.containingWindow, let screen = window.screen else { return }
+        let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
+        let size = DesktopLayout.contentSize(visibleFrame: screen.visibleFrame, anchor: anchor)
+        if popover.contentSize != size { popover.contentSize = size }
+    }
+
     private func showPopover() {
         guard let button = statusItem?.button else { return }
         // Explicit menu-bar/menu actions and URL drops call this. Launching,
         // reopening, URL-scheme events, and background work never activate it.
         NSApp.activate()
+        sizePopover(relativeTo: button)
         if !popover.isShown { popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY) }
         popover.contentViewController?.view.containingWindow?.makeKey()
     }

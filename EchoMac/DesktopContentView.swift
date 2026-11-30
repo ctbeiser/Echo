@@ -9,7 +9,10 @@ struct DesktopContentView: View {
     var body: some View {
         Group {
             if store.accounts.isPresentingInitialChoice {
-                setupView
+                ViewThatFits(in: .vertical) {
+                    setupView
+                    ScrollView { setupView }
+                }
             } else {
                 VStack(spacing: 0) {
                     toolbar
@@ -19,7 +22,7 @@ struct DesktopContentView: View {
                 }
             }
         }
-        .frame(width: DesktopLayout.width, height: DesktopLayout.height)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
     }
 

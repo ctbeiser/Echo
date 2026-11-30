@@ -38,7 +38,7 @@ final class DesktopWebSession: NSObject, ObservableObject, WKNavigationDelegate,
         if !isMonitor && tab == .x {
             configuration.userContentController.addUserScript(DesktopMobileLayout.twitterScript)
         }
-        let initialSize = isMonitor ? NSSize(width: 1000, height: 800) : NSSize(width: DesktopLayout.width, height: DesktopLayout.height)
+        let initialSize = isMonitor ? NSSize(width: 1000, height: 800) : DesktopLayout.preferredSize
         webView = DesktopWebView(frame: NSRect(origin: .zero, size: initialSize), configuration: configuration)
         webView.customUserAgent = isMonitor ? nil : DesktopUserAgent.mobileSafari
         webView.allowsBackForwardNavigationGestures = !isMonitor
